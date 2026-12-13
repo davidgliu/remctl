@@ -2294,6 +2294,7 @@ class CliTests(unittest.TestCase):
         try:
             result = None
             with (
+                mock.patch.object(self.remctl, "private_available", return_value=True),
                 mock.patch.object(self.remctl, "private_call", return_value={"status": "error", "message": "Couldn’t communicate with a helper application."}),
                 mock.patch.object(self.remctl, "wait_for_grocery_section", side_effect=lambda *_args, **_kwargs: next(section_results)),
             ):
@@ -4934,7 +4935,10 @@ class CliTests(unittest.TestCase):
             "detail": "EventKit access error: The operation couldn’t be completed. (Mach error 4099 - unknown error code)",
             "fix": "Run remctl onboard from this same context.",
         }
-        with mock.patch.object(self.remctl, "bridge_access_check_for_onboarding", return_value=eventkit_check):
+        with (
+            mock.patch.object(self.remctl, "current_bridge_path", return_value=Path(sys.executable)),
+            mock.patch.object(self.remctl, "bridge_access_check_for_onboarding", return_value=eventkit_check),
+        ):
             checks = self.remctl.gather_doctor_checks()
 
         self.assertIn(eventkit_check, checks)
